@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>India Food Court | SOP 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-green: #10b981;
+            --neon-amber: #f59e0b;
+            --deep-indigo: #0f172a;
+            --emerald-vibrant: #059669;
+            --space-black: #020617;
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--space-black);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+            overscroll-behavior-y: none;
+        }
+
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* --- BACKGROUND ENGINE --- */
+        .nebula-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: #020617;
+            will-change: transform;
+        }
+
+        .nebula-cloud {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            mix-blend-mode: screen;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        .cloud-1 {
+            width: 100vw; height: 100vh;
+            background: radial-gradient(circle, var(--emerald-vibrant) 0%, transparent 70%);
+            top: -20%; left: -10%;
+            animation: drift 40s infinite alternate linear;
+        }
+
+        .cloud-2 {
+            width: 90vw; height: 90vh;
+            background: radial-gradient(circle, #1e3a8a 0%, transparent 70%);
+            bottom: -20%; right: -5%;
+            animation: drift 35s infinite alternate-reverse linear;
+        }
+
+        @keyframes drift {
+            from { transform: translate3d(-2%, -2%, 0) scale(1); }
+            to { transform: translate3d(4%, 4%, 0) scale(1.1); }
+        }
+
+        /* --- UI COMPONENTS --- */
+        .glass {
+            background: rgba(255, 255, 255, 0.015);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            will-change: transform, background;
+        }
+
+        .tech-card {
+            position: relative;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+        }
+        
+        .tech-card::before, .tech-card::after {
+            content: '';
+            position: absolute;
+            width: 8px; height: 8px;
+            border-color: var(--neon-green);
+            opacity: 0.15;
+            transition: all 0.4s ease;
+            pointer-events: none;
+        }
+        .tech-card::before { top: 10px; left: 10px; border-top: 1px solid; border-left: 1px solid; }
+        .tech-card::after { bottom: 10px; right: 10px; border-bottom: 1px solid; border-right: 1px solid; }
+        .tech-card:hover { border-color: rgba(16, 185, 129, 0.3); background: rgba(255, 255, 255, 0.03); transform: translateY(-5px); }
+
+        .hero-title {
+            background: linear-gradient(135deg, #fff 70%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.04em;
+        }
+
+        /* --- DROPDOWN ANIMATIONS --- */
+        .dropdown-menu {
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .dropdown-menu.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .sub-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        .sub-menu.active {
+            max-height: 400px;
+        }
+
+        /* --- MODAL STYLES --- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            padding: 1rem;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            transform: scale(0.9);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-height: 90vh;
+            overflow: hidden; 
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        /* Custom Scrollbar for Personnel Modal */
+        .personnel-grid::-webkit-scrollbar {
+            width: 4px;
+        }
+        .personnel-grid::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .personnel-grid::-webkit-scrollbar-thumb {
+            background: var(--neon-green);
+            border-radius: 10px;
+        }
+
+        .profile-img-glow {
+            box-shadow: 0 0 40px rgba(16, 185, 129, 0.2);
+        }
+
+        /* --- VERTICAL CAROUSEL (UPWARD MOTION) --- */
+        .carousel-wrapper {
+            height: 120px;
+            overflow: hidden;
+            position: relative;
+        }
+        .carousel-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+            will-change: transform;
+        }
+        .carousel-item {
+            flex: 0 0 120px;
+            width: 100%;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .carousel-item.active { opacity: 1; transform: translateX(0); }
+        .carousel-item.inactive { opacity: 0.2; transform: translateX(10px); }
+
+        .neon-text {
+            color: var(--neon-green);
+            text-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Scanline effect for background */
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 5;
+            background: linear-gradient(0deg, rgba(16, 185, 129, 0) 0%, rgba(16, 185, 129, 0.05) 50%, rgba(16, 185, 129, 0) 100%);
+            opacity: 0.1;
+            position: fixed;
+            bottom: 100%;
+            left: 0;
+            pointer-events: none;
+            animation: scan 8s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { bottom: 100%; }
+            100% { bottom: -100px; }
+        }
+
+    </style>
+</head>
+<body class="bg-[#020617] selection:bg-emerald-500/30">
+
+    <div class="scanline"></div>
+    <div class="nebula-container" id="nebula-wrap">
+        <canvas id="starfield"></canvas>
+        <div class="nebula-cloud cloud-1" id="neb-1"></div>
+        <div class="nebula-cloud cloud-2" id="neb-2"></div>
+    </div>
+
+    <!-- Personnel SOP Modal -->
+    <div id="sop-modal" class="modal-overlay">
+        <div class="modal-content glass p-1 rounded-[2.5rem] md:rounded-[3.5rem] border border-emerald-500/30 w-full max-w-xl overflow-hidden text-nowrap">
+            <div class="bg-slate-900/80 p-8 md:p-12 rounded-[2.3rem] md:rounded-[3.3rem] text-center">
+                <div class="flex justify-between items-start mb-10">
+                    <div class="text-left">
+                        <div id="sop-sub-label" class="text-[9px] mono text-emerald-500/60 tracking-[0.5em] mb-2 uppercase font-bold">Operational_SOP_Module</div>
+                        <h2 id="sop-team-title" class="text-3xl font-black uppercase tracking-tight text-white">Production Team</h2>
+                    </div>
+                    <button onclick="closeSOPModal()" class="p-3 glass rounded-full hover:bg-white/10 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 mb-10">
+                    <button id="sop-opening-btn" class="p-6 rounded-2xl glass border border-white/5 hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all text-left flex items-center justify-between group">
+                        <span class="text-xl font-black uppercase tracking-wider text-white">Opening SOP</span>
+                        <div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 group-hover:bg-emerald-500/20">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--neon-green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </div>
+                    </button>
+
+                    <button id="sop-closing-btn" class="p-6 rounded-2xl glass border border-white/5 hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all text-left flex items-center justify-between group">
+                        <span class="text-xl font-black uppercase tracking-wider text-white">Closing SOP</span>
+                        <div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 group-hover:bg-emerald-500/20">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--neon-green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="pt-6 border-t border-white/5 text-center">
+                    <button onclick="closeSOPModal()" class="mono text-[10px] text-slate-500 uppercase tracking-[0.5em] hover:text-emerald-400 transition-colors">[ Back ]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Peak Hour Modal -->
+    <div id="peak-modal" class="modal-overlay">
+        <div class="modal-content glass p-1 rounded-[2.5rem] md:rounded-[3.5rem] border border-amber-500/30 w-full max-w-xl overflow-hidden">
+            <div class="bg-slate-900/80 p-8 md:p-12 rounded-[2.3rem] md:rounded-[3.3rem] text-center text-nowrap">
+                <div class="flex justify-between items-start mb-10">
+                    <div class="text-left">
+                        <div id="sop-sub-label-peak" class="text-[9px] mono text-amber-500/60 tracking-[0.5em] mb-2 uppercase font-bold">Performance_Sync_Cluster</div>
+                        <h2 class="text-3xl font-black uppercase tracking-tight text-white">Peak Hour</h2>
+                    </div>
+                    <button onclick="closePeakModal()" class="p-3 glass rounded-full hover:bg-white/10 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 gap-4 mb-10">
+                    <button onclick="window.open('https://forms.gle/t9xV1w6VCSonVYFx9', '_blank')" class="p-6 rounded-2xl glass border border-white/5 hover:border-amber-500/50 hover:bg-amber-500/5 transition-all text-left flex items-center justify-between group">
+                        <span class="text-xl font-black uppercase tracking-wider text-white">Production Team</span>
+                        <div class="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center border border-amber-500/20">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </div>
+                    </button>
+                    <button onclick="window.open('https://forms.gle/PZZjwhewvNCCFKUY6', '_blank')" class="p-6 rounded-2xl glass border border-white/5 hover:border-amber-500/50 hover:bg-amber-500/5 transition-all text-left flex items-center justify-between group">
+                        <span class="text-xl font-black uppercase tracking-wider text-white">Floor Team</span>
+                        <div class="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center border border-amber-500/20">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </div>
+                    </button>
+                </div>
+                <button onclick="closePeakModal()" class="mono text-[10px] text-slate-500 uppercase tracking-[0.5em] hover:text-amber-400 transition-colors">[ Back ]</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mentors Network Modal -->
+    <div id="mentors-modal" class="modal-overlay">
+        <div class="modal-content glass p-1 rounded-[2.5rem] md:rounded-[3.5rem] border border-emerald-500/30 w-full max-w-5xl overflow-hidden">
+            <div class="bg-slate-900/70 p-6 md:p-12 rounded-[2.3rem] md:rounded-[3.3rem] text-nowrap">
+                <div class="flex justify-between items-start mb-10 border-b border-white/5 pb-8">
+                    <div>
+                        <div class="text-[9px] md:text-[11px] mono text-emerald-500/60 tracking-[0.5em] mb-2 uppercase font-bold">Network_Protocol_Omega</div>
+                        <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tight text-white">Mentor Network</h2>
+                    </div>
+                    <button onclick="closeMentorsModal()" class="p-3 glass rounded-full hover:bg-white/10 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-h-[55vh] overflow-y-auto pr-2 personnel-grid">
+                    <div class="glass p-6 rounded-2xl border border-white/5"><div class="text-[8px] mono text-emerald-400 font-bold uppercase tracking-widest mb-4">Inventory Team</div><div class="text-lg font-bold text-white uppercase tracking-wide">Jaya Satheesh</div></div>
+                    <div class="glass p-6 rounded-2xl border border-white/5"><div class="text-[8px] mono text-emerald-400 font-bold uppercase tracking-widest mb-4">Production Team</div><div class="flex flex-col gap-1 text-sm font-semibold text-slate-300 uppercase"><span>Aravind B L</span><span>Hemlata</span><span>Kannan Das S</span><span>Shila devi</span><span>Divya R</span><span>Remya R</span><span>Pratibha</span><span>Pinky VAISHNAV</span></div></div>
+                    <div class="glass p-6 rounded-2xl border border-white/5"><div class="text-[8px] mono text-emerald-400 font-bold uppercase tracking-widest mb-4">Guest Management</div><div class="flex flex-col gap-1 text-sm font-semibold text-slate-300 uppercase"><span>Rimple sharma</span><span>Varsha Gehlot</span></div></div>
+                    <div class="glass p-6 rounded-2xl border border-white/5"><div class="text-[8px] mono text-emerald-400 font-bold uppercase tracking-widest mb-4">Floor Team</div><div class="flex flex-col gap-1 text-sm font-semibold text-slate-300 uppercase"><span>Amit Kumar Gautam</span><span>Lalu kumar</span><span>Shabeer P</span><span>Rameshwari Sahu</span><span>Divya R</span></div></div>
+                    <div class="glass p-6 rounded-2xl border border-white/5"><div class="text-[8px] mono text-emerald-400 font-bold uppercase tracking-widest mb-4">Gas Management</div><div class="text-lg font-bold text-white uppercase tracking-wide">Sahans Kumar Singh</div></div>
+                    <div class="glass p-6 rounded-2xl border border-white/5"><div class="text-[8px] mono text-emerald-400 font-bold uppercase tracking-widest mb-4">Billing Team</div><div class="grid grid-cols-1 gap-1 text-sm font-semibold text-slate-300 uppercase"><span>Rinki Kumari</span><span>Rinku Kumari</span><span>Manish kumar</span><span>Pawan Kashyap</span><span>Rajnish Kashyap</span><span>Pappu Kumar</span><span>Rahul S. Gore</span><span>Pooja</span><span>Pratiksha</span><span>Remya E R</span><span>Geeta</span><span>Murlidhar kumar</span><span>Asha</span><span>Soshant Kumar</span><span>Ratna</span><span>Anuj Kumar</span><span>Rameshwari Sahu</span></div></div>
+                </div>
+
+                <div class="mt-10 pt-6 border-t border-white/5 text-center">
+                    <button onclick="closeMentorsModal()" class="mono text-[10px] text-slate-500 uppercase tracking-[0.5em] hover:text-emerald-400 transition-colors">[ Back ]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thematic Experts Modal -->
+    <div id="thematic-modal" class="modal-overlay">
+        <div class="modal-content glass p-1 rounded-[2.5rem] md:rounded-[3.5rem] border border-emerald-500/30 w-full max-w-5xl overflow-hidden text-nowrap">
+            <div class="bg-slate-900/80 p-6 md:p-12 rounded-[2.3rem] md:rounded-[3.3rem]">
+                <div class="flex justify-between items-start mb-8 border-b border-white/5 pb-6">
+                    <div>
+                        <div class="text-[9px] md:text-[11px] mono text-emerald-500/60 tracking-[0.5em] mb-2 uppercase font-bold">Protocol_Alpha_Thematics</div>
+                        <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tight text-white text-nowrap">Thematic Experts</h2>
+                    </div>
+                    <button onclick="closeThematicModal()" class="p-3 glass rounded-full hover:bg-white/10 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-h-[60vh] overflow-y-auto pr-4 personnel-grid text-nowrap">
+                    <!-- Experts Cards -->
+                    <div class="glass p-8 rounded-[2rem] border border-white/5 hover:border-emerald-500/20 transition-all text-center group">
+                        <div class="mb-6 relative inline-block"><div class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-emerald-500/20 overflow-hidden profile-img-glow bg-slate-800 mx-auto"><img src="https://kudumbashreenro.org/wp-content/uploads/2025/03/anki.png" alt="Aniket Verma" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"></div></div>
+                        <h3 class="text-2xl font-black text-white uppercase tracking-tight mb-2 text-nowrap text-ellipsis overflow-hidden">Aniket Verma</h3>
+                        <div class="text-[10px] mono text-emerald-400 font-bold uppercase tracking-[0.4em]">Operational Thematic</div>
+                    </div>
+                    <div class="glass p-8 rounded-[2rem] border border-white/5 hover:border-emerald-500/20 transition-all text-center group">
+                        <div class="mb-6 relative inline-block"><div class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-emerald-500/20 overflow-hidden profile-img-glow bg-slate-800 mx-auto"><img src="https://kudumbashreenro.org/wp-content/uploads/2025/03/reey.png" alt="MS Tamang" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"></div></div>
+                        <h3 class="text-2xl font-black text-white uppercase tracking-tight mb-2 text-nowrap text-ellipsis overflow-hidden">MS Tamang</h3>
+                        <div class="text-[10px] mono text-emerald-400 font-bold uppercase tracking-[0.4em]">Guest Management Thematic</div>
+                    </div>
+                    <div class="glass p-8 rounded-[2rem] border border-white/5 hover:border-emerald-500/20 transition-all text-center group">
+                        <div class="mb-6 relative inline-block"><div class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-emerald-500/20 overflow-hidden profile-img-glow bg-slate-800 mx-auto"><img src="https://kudumbashreenro.org/wp-content/uploads/2025/07/NRO-Website--scaled.jpg" alt="Shiraz Solanki" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"></div></div>
+                        <h3 class="text-2xl font-black text-white uppercase tracking-tight mb-2 text-nowrap text-ellipsis overflow-hidden">Shiraz Solanki</h3>
+                        <div class="text-[10px] mono text-emerald-400 font-bold uppercase tracking-[0.4em]">Marketing Thematic</div>
+                    </div>
+                    <div class="glass p-8 rounded-[2rem] border border-white/5 hover:border-emerald-500/20 transition-all text-center group">
+                        <div class="mb-6 relative inline-block"><div class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-emerald-500/20 overflow-hidden profile-img-glow bg-slate-800 mx-auto"><img src="https://kudumbashreenro.org/wp-content/uploads/2025/08/Photo_Vishal-1-vishalraj-knro.jpg" alt="Vishal Raj" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"></div></div>
+                        <h3 class="text-2xl font-black text-white uppercase tracking-tight mb-2 text-nowrap text-ellipsis overflow-hidden">Vishal Raj</h3>
+                        <div class="text-[10px] mono text-emerald-400 font-bold uppercase tracking-[0.4em]">Finance Thematic</div>
+                    </div>
+                    <div class="glass p-8 rounded-[2rem] border border-white/5 hover:border-emerald-500/20 transition-all text-center group">
+                        <div class="mb-6 relative inline-block"><div class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-emerald-500/20 overflow-hidden profile-img-glow bg-slate-800 mx-auto"><img src="https://kudumbashreenro.org/wp-content/uploads/2025/04/rai.png" alt="Kheman Rai Chelak" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"></div></div>
+                        <h3 class="text-2xl font-black text-white uppercase tracking-tight mb-2 text-nowrap text-ellipsis overflow-hidden">Kheman Rai Chelak</h3>
+                        <div class="text-[10px] mono text-emerald-400 font-bold uppercase tracking-[0.4em]">Social Outreach Thematic</div>
+                    </div>
+                    <div class="glass p-8 rounded-[2rem] border border-white/5 hover:border-emerald-500/20 transition-all text-center group">
+                        <div class="mb-6 relative inline-block"><div class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-emerald-500/20 overflow-hidden profile-img-glow bg-slate-800 mx-auto"><img src="https://kudumbashreenro.org/wp-content/uploads/2025/03/mahata.png" alt="Bappaditya Mahata" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"></div></div>
+                        <h3 class="text-2xl font-black text-white uppercase tracking-tight mb-2 text-nowrap text-ellipsis overflow-hidden">Bappaditya Mahata</h3>
+                        <div class="text-[10px] mono text-emerald-400 font-bold uppercase tracking-[0.4em]">Resource Development Thematic</div>
+                    </div>
+                    <div class="glass p-8 rounded-[2rem] border border-white/5 hover:border-emerald-500/20 transition-all text-center group">
+                        <div class="mb-6 relative inline-block"><div class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-emerald-500/20 overflow-hidden profile-img-glow bg-slate-800 mx-auto"><img src="https://kudumbashreenro.org/wp-content/uploads/2025/04/ajay.png" alt="Ashwajit Ajay Jamgade" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"></div></div>
+                        <h3 class="text-2xl font-black text-white uppercase tracking-tight mb-2 text-nowrap text-ellipsis overflow-hidden">Ashwajit Ajay Jamgade</h3>
+                        <div class="text-[10px] mono text-emerald-400 font-bold uppercase tracking-[0.4em]">Capacity Building Thematic</div>
+                    </div>
+                    <div class="glass p-8 rounded-[2rem] border border-white/5 hover:border-emerald-500/20 transition-all text-center group">
+                        <div class="mb-6 relative inline-block"><div class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-emerald-500/20 overflow-hidden profile-img-glow bg-slate-800 mx-auto"><img src="https://kudumbashreenro.org/wp-content/uploads/2025/03/musk.png" alt="Muskan Rai" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"></div></div>
+                        <h3 class="text-2xl font-black text-white uppercase tracking-tight mb-2 text-nowrap text-ellipsis overflow-hidden">Muskan Rai</h3>
+                        <div class="text-[10px] mono text-emerald-400 font-bold uppercase tracking-[0.4em]">Floor Management Thematic</div>
+                    </div>
+                </div>
+                <div class="mt-8 text-center pt-4 border-t border-white/5">
+                    <button onclick="closeThematicModal()" class="mono text-[10px] text-slate-500 uppercase tracking-[0.5em] hover:text-emerald-400 transition-colors">[ Back ]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Lead Profile Modal -->
+    <div id="profile-modal" class="modal-overlay">
+        <div class="modal-content glass p-1 rounded-[3rem] border border-emerald-500/30 w-full max-w-xl overflow-hidden">
+            <div class="bg-slate-900/60 p-8 md:p-12 rounded-[2.8rem] text-center">
+                <div class="flex justify-end mb-4">
+                    <button onclick="closeProfileModal()" class="p-3 glass rounded-full hover:bg-white/10 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+                <div class="mb-8 relative inline-block text-nowrap">
+                    <div class="absolute -inset-4 bg-emerald-500/20 blur-2xl rounded-full"></div>
+                    <div class="w-48 h-48 md:w-56 md:h-56 rounded-full border-4 border-emerald-500/30 overflow-hidden relative profile-img-glow mx-auto bg-slate-800">
+                        <img src="https://kudumbashreenro.org/wp-content/uploads/2025/03/kashy.png" alt="Shreyash Kashyap" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700">
+                    </div>
+                </div>
+                <div class="mb-10 text-nowrap">
+                    <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight text-white mb-2">Shreyash Kashyap</h2>
+                    <div class="text-[10px] md:text-[12px] mono text-emerald-400 font-bold uppercase tracking-[0.6em] mb-3">Assistant Program Manager</div>
+                    <div class="h-1 w-24 bg-emerald-500/40 mx-auto rounded-full mt-6"></div>
+                </div>
+                <button onclick="closeProfileModal()" class="mono text-[10px] text-slate-500 uppercase tracking-[0.4em] hover:text-emerald-400 transition-colors">[ Back ]</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="fixed top-0 w-full z-50 bg-transparent border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 md:px-8 py-4 md:py-8 flex justify-between items-center">
+            
+            <div class="flex items-center gap-3 md:gap-5 group cursor-pointer">
+                <div class="w-10 h-10 md:w-12 md:h-12 bg-emerald-500/10 rounded-xl md:rounded-2xl flex items-center justify-center border border-emerald-500/30 group-hover:border-emerald-500 transition-all duration-500 shadow-[0_0_15px_rgba(16,185,129,0.1)] overflow-hidden p-1">
+                    <img src="https://aniketvermawork-beep.github.io/logo/image.png" alt="IFC Logo" class="w-full h-full object-contain">
+                </div>
+                <div class="overflow-hidden">
+                    <span class="block text-sm md:text-xl font-black tracking-[0.2em] md:tracking-[0.3em] uppercase leading-none text-white whitespace-nowrap">INDIA FOOD COURT</span>
+                    <span class="block text-[7px] md:text-[8px] mono text-emerald-500/50 tracking-[0.4em] md:tracking-[0.5em] mt-1 md:mt-2 uppercase text-nowrap">INDIA ON YOUR PLATE</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-8">
+                <div class="hidden md:flex items-center gap-6 border-r border-white/10 pr-8">
+                    <div class="flex items-center gap-2 text-nowrap">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_#10b981]"></span>
+                        <span class="text-[9px] mono text-emerald-400 font-bold uppercase tracking-widest">System_Live</span>
+                    </div>
+                    <div class="text-[10px] mono text-slate-500 tracking-widest opacity-80 uppercase text-nowrap">28.4686° N, 77.0607° E</div>
+                </div>
+
+                <div class="relative">
+                    <button id="team-btn" onclick="toggleTeamMenu()" class="flex items-center gap-2 mono text-[9px] md:text-[11px] text-emerald-400 font-bold uppercase tracking-[0.2em] hover:text-white transition-colors py-2 px-5 rounded-full border border-emerald-500/20 hover:bg-emerald-500/10 whitespace-nowrap">
+                        Our Team <svg id="team-arrow" class="transition-transform duration-300" xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div id="team-dropdown" class="dropdown-menu absolute right-0 mt-4 w-64 glass border border-white/10 rounded-2xl p-2 z-[60] shadow-2xl">
+                        <div class="flex flex-col gap-1 text-nowrap">
+                            <button onclick="openMentorsModal(event)" class="w-full text-left p-3.5 rounded-xl hover:bg-emerald-500/10 flex items-center justify-between group transition-all">
+                                <span class="mono text-[10px] font-bold tracking-widest uppercase">Mentors</span>
+                                <span class="text-[8px] text-emerald-500/40 mono group-hover:text-emerald-400 uppercase">Access_Database</span>
+                            </button>
+                            <div class="relative border-t border-white/5 mt-1 pt-1">
+                                <button onclick="toggleProfessionals(event)" class="w-full p-3.5 rounded-xl hover:bg-emerald-500/10 flex items-center justify-between group transition-all text-left">
+                                    <span class="mono text-[10px] font-bold tracking-widest uppercase">Professionals</span>
+                                    <svg id="prof-arrow" class="transition-transform duration-300" xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                                </button>
+                                <div id="prof-submenu" class="sub-menu bg-emerald-500/5 rounded-xl mt-1">
+                                    <button onclick="openProfileModal(event)" class="w-full text-left block p-3 pl-8 mono text-[9px] text-slate-400 hover:text-emerald-400 uppercase tracking-widest leading-relaxed">Team Lead</button>
+                                    <button onclick="openThematicModal(event)" class="w-full text-left block p-3 pl-8 mono text-[9px] text-slate-400 hover:text-emerald-400 uppercase tracking-widest border-t border-white/5 leading-relaxed">Thematic Experts</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="relative pt-32 md:pt-48 pb-12 md:pb-16 px-4 md:px-6 z-10">
+        <div class="max-w-7xl mx-auto">
+            <!-- Hero Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-[70%_30%] gap-8 items-start mb-8 md:mb-12">
+                <div class="text-center lg:text-left">
+                    <h1 class="hero-title text-4xl sm:text-6xl md:text-8xl xl:text-9xl font-black tracking-tighter leading-[1.1] mb-2 uppercase break-words text-nowrap">Operational <br/><span class="text-slate-200">Framework</span></h1>
+                    <p class="text-sm sm:text-lg md:text-xl text-slate-400 mb-8 leading-relaxed font-light tracking-widest uppercase mt-4 text-nowrap">Initiating <span class="text-white font-bold">IFC GURUGRAM 2026</span> Standard Protocol</p>
+                </div>
+                <div class="relative group mt-0 lg:mt-10 overflow-hidden text-nowrap">
+                    <div class="carousel-wrapper" id="carousel-wrap">
+                        <div class="carousel-container" id="dash-carousel">
+                            <div class="carousel-item p-4 text-left flex flex-col justify-center border-l-2 border-emerald-500/40 pl-6">
+                                <div class="text-[8px] mono text-emerald-500/60 font-bold uppercase tracking-[0.4em] mb-1">LOAD</div>
+                                <div class="text-2xl md:text-3xl font-black neon-text mb-2 uppercase">Ready</div>
+                                <div class="text-[9px] text-emerald-400 mono font-bold tracking-widest uppercase">▲ Deploy</div>
+                            </div>
+                            <div class="carousel-item p-4 text-left flex flex-col justify-center border-l-2 border-white/10 pl-6">
+                                <div class="text-[8px] mono text-slate-500 font-bold uppercase tracking-[0.4em] mb-1">PHASE</div>
+                                <div class="text-2xl md:text-3xl font-black text-white uppercase text-nowrap">2026</div>
+                                <div class="text-[9px] text-emerald-400 mono font-bold tracking-widest uppercase">▲ Active</div>
+                            </div>
+                            <div class="carousel-item p-4 text-left flex flex-col justify-center border-l-2 border-white/10 pl-6">
+                                <div class="text-[8px] mono text-slate-500 font-bold uppercase tracking-[0.4em] mb-1">HUB</div>
+                                <div class="text-2xl md:text-3xl font-black text-white uppercase text-nowrap">GGM_05</div>
+                                <div class="text-[9px] text-emerald-400 mono font-bold tracking-widest uppercase">▲ Linked</div>
+                            </div>
+                            <div class="carousel-item p-4 text-left flex flex-col justify-center border-l-2 border-white/10 pl-6">
+                                <div class="text-[8px] mono text-slate-500 font-bold uppercase tracking-[0.4em] mb-1">MENTORS</div>
+                                <div class="text-2xl md:text-3xl font-black text-white uppercase text-nowrap">39</div>
+                                <div class="text-[9px] text-emerald-400 mono font-bold tracking-widest uppercase">▲ Verified</div>
+                            </div>
+                            <div class="carousel-item p-4 text-left flex flex-col justify-center border-l-2 border-white/10 pl-6">
+                                <div class="text-[8px] mono text-slate-500 font-bold uppercase tracking-[0.4em] mb-1">CORE</div>
+                                <div class="text-2xl md:text-3xl font-black text-white uppercase text-nowrap">08</div>
+                                <div class="text-[9px] text-amber-500 mono font-bold tracking-widest uppercase">▲ Critical</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTION BUTTON -->
+            <div class="flex justify-center mb-16 md:mb-24 text-nowrap">
+                <button id="initiate-btn" class="group relative px-12 md:px-16 py-5 md:py-6 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold rounded-full transition-all duration-300 shadow-2xl shadow-emerald-900/40 overflow-hidden min-w-[200px]">
+                    <span class="relative z-10 uppercase tracking-[0.2em] text-sm md:text-base">Initiate SOP</span>
+                    <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
+                </button>
+            </div>
+
+            <!-- SYNC HUB -->
+            <div id="sync-hub" class="max-w-7xl mx-auto mb-12 md:mb-16">
+                <div class="glass rounded-[2rem] md:rounded-[2.5rem] border border-white/10 p-1 md:p-2 relative tech-card">
+                    <div class="flex items-center justify-between px-6 md:px-8 py-4 border-b border-white/5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_10px_#10b981]"></div>
+                            <h2 class="mono text-[8px] md:text-[10px] text-slate-300 tracking-[0.4em] md:tracking-[0.5em] uppercase font-bold text-nowrap text-ellipsis">Synchronization Hub</h2>
+                        </div>
+                        <div class="mono text-[8px] md:text-[10px] text-slate-500 tracking-widest uppercase text-nowrap" id="current-time-hud">--:--:--</div>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5 md:gap-2 p-3 md:p-4 text-nowrap">
+                        <button onclick="switchTab(0)" class="tab-btn active p-3 md:p-6 rounded-2xl md:rounded-3xl glass border border-white/5 flex flex-col items-center gap-1 group">
+                            <span class="text-xs md:text-xl font-black tracking-tight uppercase leading-tight text-center text-nowrap">Fresh Start</span>
+                        </button>
+                        <button onclick="switchTab(1)" class="tab-btn p-3 md:p-6 rounded-2xl md:rounded-3xl glass border border-white/5 flex flex-col items-center gap-1 group">
+                            <span class="text-xs md:text-xl font-black tracking-tight uppercase leading-tight text-center text-nowrap">Peak Hour</span>
+                        </button>
+                        <button onclick="switchTab(2)" class="tab-btn p-3 md:p-6 rounded-2xl md:rounded-3xl glass border border-white/5 flex flex-col items-center gap-1 group">
+                            <span class="text-xs md:text-xl font-black tracking-tight uppercase leading-tight text-center text-nowrap">Closing</span>
+                        </button>
+                        <button onclick="switchTab(3)" class="tab-btn p-3 md:p-6 rounded-2xl md:rounded-3xl glass border border-white/5 flex flex-col items-center gap-1 group">
+                            <span class="text-xs md:text-xl font-black tracking-tight uppercase leading-tight text-center text-nowrap">Feedback</span>
+                        </button>
+                    </div>
+                    <div class="p-6 md:p-12 text-center" id="sync-content text-nowrap">
+                        <div class="max-w-md mx-auto">
+                            <h3 class="text-2xl md:text-4xl font-black mb-2 uppercase text-nowrap" id="sync-title">The Fresh Start</h3>
+                            <p class="text-[10px] md:text-sm text-slate-500 tracking-widest uppercase mb-8 text-nowrap" id="sync-desc">Validation required for 12:00 PM Cycle</p>
+                            <button onclick="handleExecuteSync()" id="execute-btn" class="px-10 py-4 rounded-full border border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/20 text-emerald-400 font-bold mono text-[10px] md:text-xs tracking-widest transition-all uppercase active:scale-95 text-nowrap">Execute Sync</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OPERATIONAL HUB SEPARATOR -->
+            <div id="operational-hub-trigger" class="max-w-7xl mx-auto mb-10 md:mb-12 scroll-mt-32">
+                <div class="flex items-center gap-10">
+                    <div class="h-px flex-grow bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent"></div>
+                    <div class="text-center">
+                        <div class="text-[8px] mono text-emerald-500/50 tracking-[0.6em] mb-3 uppercase font-bold text-nowrap text-ellipsis">Tactical_Grid_Alpha</div>
+                        <h2 class="mono text-xs md:text-sm text-slate-300 tracking-[1.2em] md:tracking-[1.5em] uppercase font-black whitespace-nowrap">Operational Hub</h2>
+                    </div>
+                    <div class="h-px flex-grow bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent"></div>
+                </div>
+            </div>
+
+            <!-- TEAM NODES -->
+            <div id="team-nodes" class="max-w-7xl mx-auto pb-8 md:pb-12 text-nowrap">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Production Team -->
+                    <div onclick="openSOPModal('Production', 'https://forms.gle/6o79jj6vVXP4v4Du6', 'https://forms.gle/51et6ZDj7t2EpnGWA')" class="p-10 rounded-[2.5rem] glass tech-card team-card">
+                        <div class="text-[8px] md:text-[9px] text-emerald-500/50 mono mb-8 tracking-[0.4em] uppercase font-bold border-b border-white/5 pb-4 flex justify-between items-center text-nowrap">
+                            <span>NODE_PR_01</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_10px_#10b981]"></span>
+                        </div>
+                        <h3 class="text-xl md:text-3xl font-black mb-6 tracking-tight uppercase leading-tight">PRODUCTION<br/>TEAM</h3>
+                        <div class="flex items-center gap-4"><span class="mono text-[9px] md:text-[10px] text-emerald-400 uppercase font-bold tracking-widest text-nowrap text-ellipsis">[ SOP_Access ]</span></div>
+                    </div>
+
+                    <!-- Billing Team -->
+                    <div onclick="openSOPModal('Billing', 'https://forms.gle/CotoRaZx6ufPEDeB9', 'https://forms.gle/LhCNE5yEnrVREM2d7')" class="p-10 rounded-[2.5rem] glass tech-card team-card">
+                        <div class="text-[8px] md:text-[9px] text-slate-500 mono mb-8 tracking-[0.4em] uppercase font-bold border-b border-white/5 pb-4 flex justify-between items-center text-nowrap text-ellipsis overflow-hidden">
+                            <span>NODE_BI_02</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500/30"></span>
+                        </div>
+                        <h3 class="text-xl md:text-3xl font-black mb-6 tracking-tight uppercase leading-tight text-nowrap text-ellipsis overflow-hidden">BILLING<br/>TEAM</h3>
+                        <div class="flex items-center gap-4"><span class="mono text-[9px] md:text-[10px] text-emerald-400 uppercase font-bold tracking-widest text-nowrap text-ellipsis">[ SOP_Access ]</span></div>
+                    </div>
+
+                    <!-- Guest Management Team -->
+                    <div onclick="window.open('https://forms.gle/SzAfNf4ucGiBgFtw6', '_blank')" class="p-10 rounded-[2.5rem] glass tech-card team-card">
+                        <div class="text-[8px] md:text-[9px] text-slate-500 mono mb-8 tracking-[0.4em] uppercase font-bold border-b border-white/5 pb-4 flex justify-between items-center text-nowrap text-ellipsis overflow-hidden">
+                            <span>NODE_GS_03</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_10px_#10b981]"></span>
+                        </div>
+                        <h3 class="text-xl md:text-3xl font-black mb-6 tracking-tight uppercase leading-tight text-nowrap text-ellipsis overflow-hidden">GUEST<br/>MGMT</h3>
+                        <div class="flex items-center gap-4"><span class="mono text-[9px] md:text-[10px] text-emerald-400 uppercase font-bold tracking-widest text-nowrap text-ellipsis">[ Access_Direct ]</span></div>
+                    </div>
+
+                    <!-- Floor Team -->
+                    <div onclick="window.open('https://forms.gle/edGN5iKQcqteymq76', '_blank')" class="p-10 rounded-[2.5rem] glass tech-card team-card">
+                        <div class="text-[8px] md:text-[9px] text-slate-500 mono mb-8 tracking-[0.4em] uppercase font-bold border-b border-white/5 pb-4 flex justify-between items-center text-nowrap text-ellipsis overflow-hidden">
+                            <span>NODE_FL_04</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500/60 animate-pulse"></span>
+                        </div>
+                        <h3 class="text-xl md:text-3xl font-black mb-6 tracking-tight uppercase leading-tight text-nowrap text-ellipsis overflow-hidden">FLOOR<br/>TEAM</h3>
+                        <div class="flex items-center gap-4"><span class="mono text-[9px] md:text-[10px] text-emerald-400 uppercase font-bold tracking-widest text-nowrap text-ellipsis">[ Access_Direct ]</span></div>
+                    </div>
+
+                    <!-- Gas Management Team -->
+                    <div onclick="window.open('https://forms.gle/z5NwFAgQqWvJKFRw7', '_blank')" class="p-10 rounded-[2.5rem] glass tech-card team-card">
+                        <div class="text-[8px] md:text-[9px] text-slate-500 mono mb-8 tracking-[0.4em] uppercase font-bold border-b border-white/5 pb-4 flex justify-between items-center text-nowrap text-ellipsis overflow-hidden">
+                            <span>NODE_GM_05</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500/80"></span>
+                        </div>
+                        <h3 class="text-xl md:text-3xl font-black mb-6 tracking-tight uppercase leading-tight text-nowrap text-ellipsis overflow-hidden">GAS MGMT<br/>TEAM</h3>
+                        <div class="flex items-center gap-4"><span class="mono text-[9px] md:text-[10px] text-emerald-400 uppercase font-bold tracking-widest text-nowrap text-ellipsis">[ Access_Direct ]</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative py-12 text-center border-t border-white/5 z-10 overflow-hidden bg-black/20 text-nowrap">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col items-center gap-6">
+            <div class="flex items-center gap-12 opacity-50 scale-90 md:scale-100">
+                <div class="flex flex-col items-center">
+                    <span class="text-[8px] mono uppercase tracking-[0.4em] mb-1 text-slate-400">Project_Status</span>
+                    <span class="text-[10px] mono text-emerald-400 font-bold uppercase">Mission_Critical</span>
+                </div>
+                <div class="w-px h-8 bg-white/10"></div>
+                <div class="flex flex-col items-center">
+                    <span class="text-[8px] mono uppercase tracking-[0.4em] mb-1 text-slate-400">Version</span>
+                    <span class="text-[10px] mono text-white font-bold uppercase">v2.0.26_Stable</span>
+                </div>
+            </div>
+            
+            <div class="flex flex-col gap-2 text-center">
+                <p class="text-white text-lg font-black tracking-[0.5em] uppercase">India Food Court</p>
+                <div class="flex items-center justify-center gap-4">
+                    <span class="h-px w-8 bg-emerald-500/40"></span>
+                    <div>
+                        <p class="text-emerald-500/60 text-[10px] mono uppercase tracking-[0.8em]">Architect: Aniket Verma</p>
+                        <p class="text-emerald-500/40 text-[7px] mono uppercase tracking-[0.4em] mt-2">UNDER THE GUIDANCE OF SHREYASH KASHYAP ASSISTANT PROGRAM MANAGER</p>
+                    </div>
+                    <span class="h-px w-8 bg-emerald-500/40"></span>
+                </div>
+            </div>
+            
+            <p class="text-slate-600 text-[9px] mono uppercase tracking-[1.2em] opacity-40">Gurugram // Phase_Trial_Run // 2026</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('starfield');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const teamNodesSection = document.getElementById('operational-hub-trigger');
+            const modal = document.getElementById('protocol-modal');
+            const peakModal = document.getElementById('peak-modal');
+            const sopModal = document.getElementById('sop-modal');
+            const profileModal = document.getElementById('profile-modal');
+            const mentorsModal = document.getElementById('mentors-modal');
+            const thematicModal = document.getElementById('thematic-modal');
+            const teamDropdown = document.getElementById('team-dropdown');
+            const profSubmenu = document.getElementById('prof-submenu');
+            const profArrow = document.getElementById('prof-arrow');
+            const teamArrow = document.getElementById('team-arrow');
+            const muteLines = [document.getElementById('mute-line'), document.getElementById('mute-line-2')];
+            const soundBtn = document.getElementById('sound-btn');
+            const initiateBtn = document.getElementById('initiate-btn');
+            const hudTime = document.getElementById('current-time-hud');
+            const execBtn = document.getElementById('execute-btn');
+
+            // --- SOP MODAL LOGIC WITH LINKS ---
+            window.openSOPModal = function(team, openLink, closeLink) {
+                const title = document.getElementById('sop-team-title');
+                const openBtn = document.getElementById('sop-opening-btn');
+                const closeBtn = document.getElementById('sop-closing-btn');
+                if(title) title.innerText = team + " Team";
+                if(openBtn) openBtn.onclick = (e) => { e.stopPropagation(); window.open(openLink, '_blank'); };
+                if(closeBtn) closeBtn.onclick = (e) => { e.stopPropagation(); window.open(closeLink, '_blank'); };
+                if(sopModal) sopModal.classList.add('active');
+            };
+            window.closeSOPModal = function() { if(sopModal) sopModal.classList.remove('active'); };
+
+            // --- PEAK MODAL LOGIC ---
+            window.openPeakModal = function() { if (peakModal) peakModal.classList.add('active'); };
+            window.closePeakModal = function() { if (peakModal) peakModal.classList.remove('active'); };
+
+            // --- MENU FUNCTIONS ---
+            window.toggleTeamMenu = function() {
+                if (!teamDropdown) return;
+                teamDropdown.classList.toggle('active');
+                if (teamArrow) teamArrow.style.transform = teamDropdown.classList.contains('active') ? 'rotate(180deg)' : 'rotate(0deg)';
+                if (!teamDropdown.classList.contains('active')) {
+                    if (profSubmenu) profSubmenu.classList.remove('active');
+                    if (profArrow) profArrow.style.transform = 'rotate(0deg)';
+                }
+            };
+            window.toggleProfessionals = function(e) {
+                if (e) e.stopPropagation();
+                if (!profSubmenu) return;
+                profSubmenu.classList.toggle('active');
+                if (profArrow) profArrow.style.transform = profSubmenu.classList.contains('active') ? 'rotate(90deg)' : 'rotate(0deg)';
+            };
+            window.openMentorsModal = function(e) { if (e) e.stopPropagation(); if (mentorsModal) mentorsModal.classList.add('active'); };
+            window.closeMentorsModal = function() { if (mentorsModal) mentorsModal.classList.remove('active'); };
+            window.openThematicModal = function(e) { if (e) e.stopPropagation(); if (thematicModal) thematicModal.classList.add('active'); };
+            window.closeThematicModal = function() { if (thematicModal) thematicModal.classList.remove('active'); };
+            window.openProfileModal = function(e) { if (e) e.stopPropagation(); if (profileModal) profileModal.classList.add('active'); };
+            window.closeProfileModal = function() { if (profileModal) profileModal.classList.remove('active'); };
+            window.closeModal = function() { if (modal) modal.classList.remove('active'); };
+
+            window.addEventListener('click', (e) => {
+                if (!e.target.closest('#team-dropdown') && !e.target.closest('#team-btn') && !e.target.closest('.modal-content')) {
+                    if (teamDropdown) teamDropdown.classList.remove('active');
+                    if (profSubmenu) profSubmenu.classList.remove('active');
+                    if (teamArrow) teamArrow.style.transform = 'rotate(0deg)';
+                }
+            });
+
+            // --- SYNC HUB LOGIC UPDATED ---
+            let currentActiveTabIndex = 0;
+            const syncData = [
+                { 
+                    title: "THE FRESH START", 
+                    desc: "Validation required for 12:00 PM Cycle", 
+                    btnText: "Execute Sync",
+                    link: "https://forms.gle/RqgFR547iWGat43s5"
+                },
+                { 
+                    title: "THE PEAK HOUR", 
+                    desc: "Performance sync Required for 18:00 Cycle", 
+                    btnText: "Performance Sync",
+                    isSpecial: true 
+                },
+                { 
+                    title: "THE CLOSING", 
+                    desc: "Final cycle reporting Required", 
+                    btnText: "Final Check",
+                    link: "https://forms.gle/rkwWe9xDwGtrLCLx7"
+                },
+                { 
+                    title: "THE FEEDBACK", 
+                    desc: "Continuous guest insight collection", 
+                    btnText: "Experience Sync",
+                    link: "https://forms.gle/WpBwsoGrKStJgDD39"
+                }
+            ];
+
+            window.switchTab = function(index) {
+                currentActiveTabIndex = index;
+                const btns = document.querySelectorAll('.tab-btn');
+                btns.forEach(b => b.classList.remove('active'));
+                if (btns[index]) btns[index].classList.add('active');
+                
+                const titleEl = document.getElementById('sync-title');
+                const descEl = document.getElementById('sync-desc');
+                const executeBtn = document.getElementById('execute-btn');
+                
+                if (titleEl) titleEl.innerText = syncData[index].title;
+                if (descEl) descEl.innerText = syncData[index].desc;
+                if (executeBtn) executeBtn.innerText = syncData[index].btnText;
+            };
+
+            window.handleExecuteSync = function() {
+                const current = syncData[currentActiveTabIndex];
+                if (current.isSpecial) {
+                    openPeakModal();
+                } else if (current.link) {
+                    window.open(current.link, '_blank');
+                }
+            };
+
+            function updateHUDTime() { if (hudTime) hudTime.innerText = new Date().toLocaleTimeString('en-GB', { hour12: false }); }
+            setInterval(updateHUDTime, 1000); updateHUDTime();
+
+            const audio = new Audio('https://assets.mixkit.co/music/preview/mixkit-indian-percussion-rhythm-loop-302.mp3');
+            audio.loop = true; audio.volume = 0.2; let isPlaying = false;
+            if (soundBtn) {
+                soundBtn.addEventListener('click', () => {
+                    if (isPlaying) { audio.pause(); muteLines.forEach(l => { if(l) l.style.display = 'block'; }); } 
+                    else { audio.play().catch(e => {}); muteLines.forEach(l => { if(l) l.style.display = 'none'; }); }
+                    isPlaying = !isPlaying;
+                });
+            }
+
+            if (initiateBtn) {
+                initiateBtn.addEventListener('click', () => {
+                    initiateBtn.innerHTML = "<span class='mono text-xs uppercase tracking-widest text-nowrap'>Protocol_Live...</span>";
+                    initiateBtn.classList.replace('bg-emerald-600', 'bg-emerald-500');
+                    if (teamNodesSection) teamNodesSection.scrollIntoView({ behavior: 'smooth' });
+                });
+            }
+
+            let currentIdx = 0;
+            const carousel = document.getElementById('dash-carousel');
+            function updateCarousel() {
+                const items = document.querySelectorAll('.carousel-item');
+                items.forEach((item, idx) => {
+                    item.classList.toggle('active', idx === currentIdx);
+                    item.classList.toggle('inactive', idx !== currentIdx);
+                });
+                if (carousel) carousel.style.transform = `translate3d(0, -${currentIdx * 136}px, 0)`;
+            }
+            setInterval(() => { currentIdx = (currentIdx + 1) % 5; updateCarousel(); }, 4000);
+            updateCarousel();
+
+            // --- STARFIELD ---
+            let width, height, stars = []; const starCount = 450;
+            class Star {
+                constructor() { this.reset(); }
+                reset() {
+                    this.z = Math.random() * 2 + 0.5;
+                    this.radius = Math.random() * Math.min(window.innerWidth, window.innerHeight) * 1.2 + 50;
+                    this.angle = Math.random() * Math.PI * 2;
+                    this.angularVelocity = (Math.random() * 0.0012 + 0.0005) * (this.z) * (Math.random() > 0.5 ? 1 : -1);
+                    this.size = this.z * 0.8;
+                    this.opacity = (Math.random() * 0.5 + 0.1) * (this.z / 2);
+                }
+                update() { this.angle += this.angularVelocity; }
+                draw() {
+                    const x = (width/2) + Math.cos(this.angle) * this.radius;
+                    const y = (height/2) + Math.sin(this.angle) * this.radius;
+                    ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                    ctx.beginPath(); ctx.arc(x, y, this.size, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+            function init() {
+                const dpr = window.devicePixelRatio || 1;
+                width = window.innerWidth; height = window.innerHeight;
+                canvas.width = width * dpr; canvas.height = height * dpr;
+                canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+                ctx.scale(dpr, dpr); stars = []; for (let i = 0; i < starCount; i++) stars.push(new Star());
+            }
+            window.addEventListener('resize', init);
+            init();
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                stars.forEach(star => { star.update(); star.draw(); });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        });
+    </script>
+</body>
+</html>
